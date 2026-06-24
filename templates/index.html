@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Product Pricing Prediction System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="welcome-active">
+    <!-- Welcome Splash Screen Gate -->
+    <div id="welcome-gate" class="welcome-gate">
+        <div class="welcome-content">
+            <!-- Glowing Status Badge -->
+            <div class="kpi-badge" id="kpi-badge">
+                <span class="pulse-dot"></span>
+                <span>SYSTEM GATEWAY</span>
+            </div>
+
+            <!-- Step 1: Input -->
+            <div id="kpi-inputs"
+                style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.2rem;">
+                <div class="welcome-input-wrapper">
+                    <input type="text" id="welcome-name" placeholder="Enter your name..." class="welcome-input"
+                        autocomplete="off" onkeydown="if(event.key === 'Enter') submitName()">
+                </div>
+                <button class="welcome-btn" onclick="submitName()">LAUNCH SYSTEM</button>
+            </div>
+
+            <!-- Step 2: Greeting (Hidden initially) -->
+            <div id="kpi-greeting" class="hidden"
+                style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; animation: fadeInStep 0.5s ease-out forwards;">
+                <h1 id="personalized-greeting" class="welcome-title" style="font-size: 1.8rem; line-height: 1.3;"></h1>
+                <div class="welcome-loader" style="margin: 0.5rem 0 0 0;">
+                    <div class="welcome-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="glass-bg"></div>
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+    <div class="glow-orb glow-3"></div>
+
+    <!-- Floating Money Backdrop in Gaming Theme -->
+    <div class="gaming-rain">
+        <div class="gaming-item triangle"
+            style="left: 8%; animation-delay: 0s; animation-duration: 12s; font-size: 2.2rem;">$</div>
+        <div class="gaming-item circle"
+            style="left: 20%; animation-delay: 3s; animation-duration: 10s; font-size: 1.8rem;">₹</div>
+        <div class="gaming-item cross"
+            style="left: 35%; animation-delay: 6s; animation-duration: 14s; font-size: 2rem;">€</div>
+        <div class="gaming-item square"
+            style="left: 50%; animation-delay: 1.5s; animation-duration: 11s; font-size: 2.1rem;">₿</div>
+        <div class="gaming-item triangle"
+            style="left: 65%; animation-delay: 8s; animation-duration: 13s; font-size: 2.2rem;">$</div>
+        <div class="gaming-item circle"
+            style="left: 78%; animation-delay: 4.5s; animation-duration: 9s; font-size: 1.8rem;">₹</div>
+        <div class="gaming-item cross"
+            style="left: 90%; animation-delay: 10s; animation-duration: 12s; font-size: 2rem;">€</div>
+        <div class="gaming-item square"
+            style="left: 12%; animation-delay: 5s; animation-duration: 13s; font-size: 1.9rem;">£</div>
+        <div class="gaming-item triangle"
+            style="left: 45%; animation-delay: 9s; animation-duration: 11s; font-size: 2.2rem;">$</div>
+        <div class="gaming-item circle"
+            style="left: 72%; animation-delay: 11s; animation-duration: 14s; font-size: 1.8rem;">₹</div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-brain-circuit logo-icon"></i>
+                <div class="logo-text">
+                    <h1>NEXORA</h1>
+                    <p>Smart Product Pricing Engine</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-pill">
+                    <span class="stat-label">Model Status</span>
+                    <span class="stat-value"><i class="fa-solid fa-circle-check text-green"></i> Active</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Catalog Size</span>
+                    <span class="stat-value">75,000 Items</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Panel: Inputs and Search -->
+            <section class="control-panel glass-card">
+                <div class="tab-headers">
+                    <button class="tab-btn active" id="tab-search-btn" onclick="switchTab('search')">
+                        <i class="fa-solid fa-magnifying-glass"></i> Catalog Search
+                    </button>
+                    <button class="tab-btn" id="tab-manual-btn" onclick="switchTab('manual')">
+                        <i class="fa-solid fa-sliders"></i> Custom Predictor
+                    </button>
+                </div>
+
+                <!-- Tab 1: Catalog Search -->
+                <div class="tab-content" id="tab-search">
+                    <div class="search-box-container">
+                        <div class="search-input-wrapper">
+                            <i class="fa-solid fa-search search-icon"></i>
+                            <input type="text" id="db-search-input" placeholder="Search 75,000 products by title..."
+                                oninput="handleSearch(this.value)">
+                            <button class="clear-search-btn" onclick="clearSearch()"><i
+                                    class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="product-class-groups">
+                            <!-- Snacks Class -->
+                            <div class="class-group">
+                                <span class="class-label"><i class="fa-solid fa-cookie-bite"></i> Snacks Class:</span>
+                                <div class="class-chips">
+                                    <button class="filter-chip" onclick="applySearch('cookies|gooday|good day|unibic')">🍪 Cookies</button>
+                                    <button class="filter-chip" onclick="applySearch('chips|lays|lay\'s|kurkure')">🍟 Potato Chips</button>
+                                    <button class="filter-chip" onclick="applySearch('candy|chocolate|dairymilk|dairy milk|kitkat|kit kat|hersheys|hershey')">🍫 Chocolates</button>
+                                    <button class="filter-chip" onclick="applySearch('nuts|popcorn|crackers|pretzels')">🍿 Savory Snacks</button>
+                                    <button class="filter-chip" onclick="applySearch('cookies|chips|puff|candy|chocolate|popcorn|crackers|pretzels|gooday|good day|unibic|lays|lay\'s|kurkure|dairymilk|dairy milk|kitkat|kit kat|hersheys|hershey')">✨ All Snacks</button>
+                                </div>
+                            </div>
+                            <!-- Cooking Class -->
+                            <div class="class-group">
+                                <span class="class-label"><i class="fa-solid fa-fire-burner"></i> Cooking Class:</span>
+                                <div class="class-chips">
+                                    <button class="filter-chip" onclick="applySearch('everest|mdh|ruchi|masala|spices')">🌶️ Spices & Masalas</button>
+                                    <button class="filter-chip" onclick="applySearch('ghee|mustard oil|oil|fortune|freedom')">🛢️ Oils & Ghee</button>
+                                    <button class="filter-chip" onclick="applySearch('kohinoor|basmati|rice|indiagate|india gate')">🌾 Basmati Rice</button>
+                                    <button class="filter-chip" onclick="applySearch('everest|mdh|ruchi|ghee|mustard oil|oil|fortune|freedom|kohinoor|basmati|rice|indiagate|india gate|masala|soup|sauce|salt|spices')">✨ All Cooking</button>
+                                </div>
+                            </div>
+                            <!-- Skin Care Class -->
+                            <div class="class-group">
+                                <span class="class-label"><i class="fa-solid fa-sparkles"></i> Skin Care Class:</span>
+                                <div class="class-chips">
+                                    <button class="filter-chip" onclick="applySearch('neutrogena|cetaphil|nivea|olay|loreal|dove|lakme|clinic|garnier|ponds|mamaearth|mama earth')">🧴 Famous Brands</button>
+                                    <button class="filter-chip" onclick="applySearch('moisturizer|lotion|cream')">💧 Moisturizers & Lotions</button>
+                                    <button class="filter-chip" onclick="applySearch('cleanser|face wash|body wash')">🧼 Cleansers & Washes</button>
+                                    <button class="filter-chip" onclick="applySearch('neutrogena|vaseline|cetaphil|nivea|olay|loreal|dove|lakme|clinic|garnier|ponds|mamaearth|mama earth|moisturizer|lotion|sunscreen|facial cleanser|face wash|body wash|body lotion')">✨ All Skin Care</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="search-results-container">
+                        <div class="section-title-row">
+                            <h3><i class="fa-solid fa-list-ul"></i> Search Results</h3>
+                            <button class="refresh-samples-btn" onclick="loadRandomSamples()">
+                                <i class="fa-solid fa-shuffle"></i> Load Random Samples
+                            </button>
+                        </div>
+                        <div id="search-results-list" class="results-grid">
+                            <!-- Populated via JS -->
+                        </div>
+                        <div id="search-loading" class="loading-spinner hidden">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Custom Predictor Form -->
+                <div class="tab-content hidden" id="tab-manual">
+                    <form id="prediction-form" onsubmit="submitPrediction(event)">
+                        <div class="form-group">
+                            <label for="title_desc"><i class="fa-solid fa-quote-left"></i> Product Title & Catalog
+                                Description</label>
+                            <textarea id="title_desc" name="title_desc" rows="5"
+                                placeholder="Enter the product title, features, package details, or descriptions here. E.g. 'Member's Mark Basil, 6.25 oz, green herb staple pack of 6'"
+                                required></textarea>
+                            <span class="help-text">Description features (like 'Pack of 6') will be automatically parsed
+                                to compute package quantity.</span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half-width">
+                                <label for="quantity"><i class="fa-solid fa-cubes"></i> Quantity / Pack Size
+                                    (IPQ)</label>
+                                <div class="quantity-input-wrapper">
+                                    <input type="number" id="quantity" name="quantity" min="1" max="100"
+                                        placeholder="Auto-extract" title="Leave empty to auto-extract from title">
+                                    <span class="inside-btn" onclick="autoDetectIPQ()"><i
+                                            class="fa-solid fa-wand-magic-sparkles"></i> Extract</span>
+                                </div>
+                            </div>
+                            <div class="form-group half-width">
+                                <label for="image_file"><i class="fa-solid fa-image"></i> Upload Product Image</label>
+                                <label class="file-upload-label" for="image_file">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> <span id="file-name-label">Choose image
+                                        file</span>
+                                </label>
+                                <input type="file" id="image_file" name="image_file" accept="image/*"
+                                    onchange="handleFileChange(this)">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image_url"><i class="fa-solid fa-link"></i> Or Product Image Link (URL)</label>
+                            <input type="url" id="image_url" name="image_url"
+                                placeholder="https://example.com/product-image.jpg"
+                                oninput="handleURLChange(this.value)">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half-width">
+                                <label for="season"><i class="fa-solid fa-calendar-days"></i> Season / Festival Demand
+                                    Context</label>
+                                <select id="season" name="season" onchange="triggerPrediction(); triggerSeasonEffects(this.value)">
+                                    <option value="normal">🍂 Normal Demand (Off-season)</option>
+                                    <option value="festive">🪔 Festive Season (Diwali, Eid, Christmas, Weddings)
+                                    </option>
+                                    <option value="summer">☀️ Summer Season</option>
+                                    <option value="winter">❄️ Winter Season</option>
+                                    <option value="monsoon">🌧️ Monsoon Season</option>
+                                </select>
+                            </div>
+                            <div class="form-group half-width">
+                                <label for="actual_price"><i class="fa-solid fa-tag"></i> Actual Price ($) -
+                                    Optional</label>
+                                <input type="number" id="actual_price" name="actual_price" step="0.01" min="0"
+                                    placeholder="e.g. 9.99" oninput="handleActualPriceChange()">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Predict Price
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Panel: Prediction HUD -->
+            <section class="prediction-panel glass-card">
+                <div class="hud-header">
+                    <h2><i class="fa-solid fa-circle-nodes animate-pulse"></i> PREDICTION ENGINE HUD</h2>
+                    <span id="model-badge" class="model-badge">Idle</span>
+                </div>
+
+                <div class="prediction-display-wrapper">
+                    <!-- Price Ring -->
+                    <div class="price-ring-container">
+                        <div class="price-ring-outer">
+                            <div class="price-ring-inner">
+                                <div class="price-ring-content">
+                                    <span class="price-currency">$</span>
+                                    <span id="predicted-price-value" class="price-value">0.00</span>
+                                    <span class="price-label">Predicted Price</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Price Card -->
+                    <div class="comparison-cards">
+                        <div class="comparison-card actual-price-card hidden" id="actual-price-card">
+                            <span class="comp-label">Actual Price</span>
+                            <span class="comp-val" id="actual-price-value">$0.00</span>
+                        </div>
+                        <div class="comparison-card error-card hidden" id="error-card">
+                            <span class="comp-label">Dev. / Error</span>
+                            <span class="comp-val" id="error-value">0.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seasonal-hud-info hidden" id="seasonal-hud-info">
+                    <span id="seasonal-badge" class="seasonal-badge"></span>
+                </div>
+
+                <!-- Technical Details Breakdown -->
+                <div class="technical-details">
+                    <h3><i class="fa-solid fa-circle-info"></i> Extraction Summary</h3>
+                    <div class="tech-grid">
+                        <div class="tech-item">
+                            <span class="tech-label"><i class="fa-solid fa-align-left"></i> Text Length</span>
+                            <span class="tech-val" id="val-text-len">-</span>
+                        </div>
+                        <div class="tech-item">
+                            <span class="tech-label"><i class="fa-solid fa-box"></i> IPQ Quantity</span>
+                            <span class="tech-val" id="val-quantity">-</span>
+                        </div>
+                        <div class="tech-item">
+                            <span class="tech-label"><i class="fa-solid fa-camera"></i> Image Feature</span>
+                            <span class="tech-val" id="val-image-feature">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview and Chart Area -->
+                <div class="visualization-area">
+                    <div class="img-preview-container">
+                        <h3><i class="fa-solid fa-image-portrait"></i> Product Image</h3>
+                        <div id="image-preview" class="image-preview-box">
+                            <i class="fa-solid fa-box-open placeholder-box-icon"></i>
+                            <p class="placeholder-text">No product image loaded</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3><i class="fa-solid fa-chart-column"></i> Price Comparison (Actual vs Predicted)</h3>
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Chatbot Widget HTML -->
+    <div id="chatbot-launcher" onclick="toggleChatbot()">
+        <i class="fa-solid fa-comments"></i>
+    </div>
+
+    <div id="chatbot-tooltip" onclick="toggleChatbot()">
+        <span>Hii, do you need help?</span>
+        <button id="close-tooltip" onclick="event.stopPropagation(); closeTooltip()"><i
+                class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="chatbot-container">
+        <div id="chatbot-header">
+            <div class="chatbot-title">
+                <i class="fa-solid fa-brain-circuit"></i>
+                <div class="chatbot-title-container">
+                    <h3>NEXORA AI</h3>
+                    <span class="chatbot-status">Online</span>
+                </div>
+            </div>
+            <div class="chatbot-header-actions">
+                <div class="lang-selector-wrapper" title="Select Chat Language">
+                    <i class="fa-solid fa-language lang-icon"></i>
+                    <select id="chatbot-lang-select" onchange="changeChatLanguage(this.value)">
+                        <option value="en">EN</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="te">తెలుగు</option>
+                        <option value="mr">मराठी</option>
+                        <option value="bn">বাংলা</option>
+                        <option value="gu">ગુજરાતી</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                        <option value="ml">മലയാളം</option>
+                        <option value="pa">ਪੰਜਾਬੀ</option>
+                    </select>
+                </div>
+                <button id="chatbot-voice-toggle" class="chatbot-action-btn active" title="Toggle Auto Speak"
+                    onclick="toggleVoiceOutput()">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button class="chatbot-close" onclick="toggleChatbot()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="chatbot-messages">
+            <div class="chat-message assistant">
+                <div class="chat-avatar"><i class="fa-solid fa-brain-circuit"></i></div>
+                <div class="chat-bubble">
+                    <p>👋 Hello! I am the <strong>NEXORA AI Assistant</strong>. Ask me to search the catalog, suggest a
+                        random product, or predict prices using natural language!</p>
+                </div>
+            </div>
+        </div>
+        <div id="chatbot-suggestions">
+            <button class="chat-chip" onclick="sendSuggestedMessage('suggest a product')">🎲 Suggest Product</button>
+            <button class="chat-chip" onclick="sendSuggestedMessage('search ghee')">🥛 Find Ghee</button>
+            <button class="chat-chip" onclick="sendSuggestedMessage('search dabur')">🧴 Find Dabur</button>
+            <button class="chat-chip" onclick="sendSuggestedMessage('search neutrogena')">🧴 Find Neutrogena</button>
+            <button class="chat-chip" onclick="sendSuggestedMessage('how do you predict?')">📈 How predictions
+                work?</button>
+            <button class="chat-chip" onclick="sendSuggestedMessage('help')">❓ Help Menu</button>
+        </div>
+        <form id="chatbot-input-form" onsubmit="handleChatSubmit(event)">
+            <button type="button" id="chatbot-mic-btn" class="chat-mic-btn" title="Voice Assistant"
+                onclick="toggleSpeechRecognition()">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <input type="text" id="chatbot-input" placeholder="Ask NEXORA AI..." autocomplete="off">
+            <button type="submit" class="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+    </div>
+
+    <!-- UI Scripts -->
+    <script>
+        let priceChartInstance = null;
+        let selectedProduct = null;
+
+        // Switch Tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+            if (tab === 'search') {
+                document.getElementById('tab-search-btn').classList.add('active');
+                document.getElementById('tab-search').classList.remove('hidden');
+            } else {
+                document.getElementById('tab-manual-btn').classList.add('active');
+                document.getElementById('tab-manual').classList.remove('hidden');
+            }
+        }
+
+        // Load Random Samples on Start
+        window.addEventListener('load', () => {
+            loadRandomSamples();
+            initChart([0, 0], ['Predicted', 'Actual']);
+        });
+
+        // Load 5 Random Samples
+        function loadRandomSamples() {
+            const resultsList = document.getElementById('search-results-list');
+            const loading = document.getElementById('search-loading');
+
+            resultsList.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            fetch('/api/random-samples')
+                .then(res => res.json())
+                .then(data => {
+                    loading.classList.add('hidden');
+                    renderResults(data);
+                })
+                .catch(err => {
+                    loading.classList.add('hidden');
+                    console.error("Failed to load random samples", err);
+                });
+        }
+
+        // Handle search typing
+        let debounceTimer;
+        function handleSearch(query) {
+            clearTimeout(debounceTimer);
+            if (query.trim().length === 0) {
+                loadRandomSamples();
+                return;
+            }
+
+            debounceTimer = setTimeout(() => {
+                const resultsList = document.getElementById('search-results-list');
+                const loading = document.getElementById('search-loading');
+
+                resultsList.innerHTML = '';
+                loading.classList.remove('hidden');
+
+                fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        loading.classList.add('hidden');
+                        renderResults(data);
+                    })
+                    .catch(err => {
+                        loading.classList.add('hidden');
+                        console.error("Search failed", err);
+                    });
+            }, 300);
+        }
+
+        // Clear Search Box
+        function clearSearch() {
+            document.getElementById('db-search-input').value = '';
+            loadRandomSamples();
+        }
+
+        // Apply quick category search
+        function applySearch(query) {
+            document.getElementById('db-search-input').value = query;
+            handleSearch(query);
+        }
+
+        // Render Search/Sample results
+        function renderResults(data) {
+            const resultsList = document.getElementById('search-results-list');
+            if (data.length === 0) {
+                resultsList.innerHTML = '<div class="no-results">No matching products found.</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                // Parse out Item Name
+                let itemName = item.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+                if (itemName.length > 60) itemName = itemName.substring(0, 57) + '...';
+
+                // Create Card
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => selectProduct(item);
+
+                card.innerHTML = `
+                    <div class="product-card-img">
+                        <img src="${item.image_link || 'https://via.placeholder.com/150'}" alt="img" onerror="this.src='https://via.placeholder.com/150'">
+                    </div>
+                    <div class="product-card-info">
+                        <span class="product-card-id">ID: ${item.sample_id}</span>
+                        <h4>${itemName}</h4>
+                        <span class="product-card-price">$${parseFloat(item.price).toFixed(2)}</span>
+                    </div>
+                `;
+                resultsList.appendChild(card);
+            });
+        }
+
+        // Select a product from DB search list
+        function selectProduct(item) {
+            selectedProduct = item;
+
+            // Switch to manual input tab and fill values
+            switchTab('manual');
+            document.getElementById('title_desc').value = item.catalog_content;
+            document.getElementById('image_url').value = item.image_link;
+            document.getElementById('actual_price').value = parseFloat(item.price).toFixed(2);
+
+            // Clear file upload to avoid conflict
+            document.getElementById('image_file').value = '';
+            document.getElementById('file-name-label').innerText = 'Choose image file';
+
+            // Extract IPQ value
+            autoDetectIPQ();
+
+            // Set preview image
+            const preview = document.getElementById('image-preview');
+            preview.innerHTML = `<img src="${item.image_link}" class="preview-img-full" onerror="imgPreviewError()">`;
+
+            // Proactively submit prediction for this selected item
+            triggerPrediction();
+        }
+
+        // Local regex parsing to suggest IPQ before calling backend (for instant feedback)
+        function autoDetectIPQ() {
+            const text = document.getElementById('title_desc').value.toLowerCase();
+            let quantity = 1;
+
+            const match1 = text.match(/pack\s+of\s+(\d+)/);
+            const match2 = text.match(/(?:pk|pkg)\s+of\s+(\d+)/);
+            const match3 = text.match(/(?:pk|pack|pkg)-\s*(\d+)/);
+            const match4 = text.match(/\b(\d+)\s*(?:pack|pk|pkg|ct|count|pcs|pieces|bags|bottles|cans|tins|pouches|boxes|units|rolls|sets|pairs|sticks|servings|per case|per box)\b/);
+
+            if (match1) quantity = parseInt(match1[1]);
+            else if (match2) quantity = parseInt(match2[1]);
+            else if (match3) quantity = parseInt(match3[1]);
+            else if (match4) quantity = parseInt(match4[1]);
+
+            document.getElementById('quantity').value = quantity;
+        }
+
+        // Image file picker handler
+        function handleFileChange(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('file-name-label').innerText = file.name;
+
+                // Clear URL input
+                document.getElementById('image_url').value = '';
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('image-preview');
+                    preview.innerHTML = `<img src="${e.target.result}" class="preview-img-full">`;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Image URL entry handler
+        function handleURLChange(url) {
+            if (url.trim().startsWith('http')) {
+                // Clear file input
+                document.getElementById('image_file').value = '';
+                document.getElementById('file-name-label').innerText = 'Choose image file';
+
+                const preview = document.getElementById('image-preview');
+                preview.innerHTML = `<img src="${url}" class="preview-img-full" onerror="imgPreviewError()">`;
+            }
+        }
+
+        function imgPreviewError() {
+            const preview = document.getElementById('image-preview');
+            preview.innerHTML = `
+                <i class="fa-solid fa-triangle-exclamation text-yellow placeholder-box-icon"></i>
+                <p class="placeholder-text">Failed to load link image</p>
+            `;
+        }
+
+        function resetForm() {
+            document.getElementById('prediction-form').reset();
+            document.getElementById('file-name-label').innerText = 'Choose image file';
+            document.getElementById('image-preview').innerHTML = `
+                <i class="fa-solid fa-box-open placeholder-box-icon"></i>
+                <p class="placeholder-text">No product image loaded</p>
+            `;
+            selectedProduct = null;
+            hideComparisonPrices();
+            document.getElementById('seasonal-hud-info').classList.add('hidden');
+            updateStats('-', '-', '-');
+            document.getElementById('predicted-price-value').innerText = '0.00';
+            document.getElementById('model-badge').innerText = 'Idle';
+            document.getElementById('model-badge').className = 'model-badge';
+            initChart([0, 0], ['Predicted', 'Actual']);
+        }
+
+        function triggerPrediction() {
+            const form = document.getElementById('prediction-form');
+            // Mock a submit event
+            submitPrediction({ preventDefault: () => { } });
+        }
+
+        // Submit prediction to Flask API
+        function submitPrediction(e) {
+            e.preventDefault();
+
+            const form = document.getElementById('prediction-form');
+            const formData = new FormData(form);
+
+            // Change model badge to running
+            const badge = document.getElementById('model-badge');
+            badge.innerText = 'Predicting...';
+            badge.className = 'model-badge computing';
+
+            fetch('/api/predict', {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        alert("Error: " + data.error);
+                        badge.innerText = 'Error';
+                        badge.className = 'model-badge error';
+                        return;
+                    }
+
+                    // Update Price display
+                    const predictedVal = data.predicted_price;
+                    document.getElementById('predicted-price-value').innerText = parseFloat(predictedVal).toFixed(2);
+
+                    // Update model badge
+                    badge.innerText = data.model_used;
+                    badge.className = 'model-badge active';
+
+                    // Update Stats
+                    updateStats(
+                        data.features.text_length + " chars",
+                        data.features.extracted_quantity,
+                        data.features.has_image ? "Detected" : "None"
+                    );
+
+                    // Update seasonal info HUD
+                    const hudInfo = document.getElementById('seasonal-hud-info');
+                    const seasonalBadge = document.getElementById('seasonal-badge');
+                    if (data.multiplier !== 1.0) {
+                        hudInfo.classList.remove('hidden');
+                        seasonalBadge.innerText = data.seasonal_explanation;
+
+                        const selectedSeason = document.getElementById('season').value;
+                        seasonalBadge.className = 'seasonal-badge ' + selectedSeason;
+                    } else {
+                        const selectedSeason = document.getElementById('season').value;
+                        if (selectedSeason !== 'normal') {
+                            hudInfo.classList.remove('hidden');
+                            seasonalBadge.innerText = "🍂 Normal Price (no seasonal demand shift detected)";
+                            seasonalBadge.className = 'seasonal-badge normal';
+                        } else {
+                            hudInfo.classList.add('hidden');
+                        }
+                    }
+
+                    // If actual price is provided, compare it!
+                    const actualPriceInput = document.getElementById('actual_price').value;
+                    const actualPriceVal = parseFloat(actualPriceInput);
+
+                    if (!isNaN(actualPriceVal) && actualPriceVal >= 0) {
+                        showComparisonPrices(predictedVal, actualPriceVal);
+                    } else {
+                        hideComparisonPrices();
+                        updateChart(predictedVal, null);
+                    }
+                })
+                .catch(err => {
+                    console.error("Prediction failed", err);
+                    badge.innerText = 'Error';
+                    badge.className = 'model-badge error';
+                });
+        }
+
+        function updateStats(textLen, quantity, imgFeature) {
+            document.getElementById('val-text-len').innerText = textLen;
+            document.getElementById('val-quantity').innerText = quantity;
+            document.getElementById('val-image-feature').innerText = imgFeature;
+        }
+
+        function showComparisonPrices(predicted, actual) {
+            document.getElementById('actual-price-card').classList.remove('hidden');
+            document.getElementById('actual-price-value').innerText = '$' + parseFloat(actual).toFixed(2);
+
+            const errCard = document.getElementById('error-card');
+            errCard.classList.remove('hidden');
+
+            const diff = Math.abs(predicted - actual);
+            const pctError = ((diff / actual) * 100).toFixed(1);
+
+            // Set error card class based on severity
+            errCard.className = 'comparison-card error-card';
+            if (pctError < 15) errCard.classList.add('error-low');
+            else if (pctError < 35) errCard.classList.add('error-mid');
+            else errCard.classList.add('error-high');
+
+            document.getElementById('error-value').innerText = pctError + '%';
+
+            updateChart(predicted, actual);
+        }
+
+        function hideComparisonPrices() {
+            document.getElementById('actual-price-card').classList.add('hidden');
+            document.getElementById('error-card').classList.add('hidden');
+        }
+
+        // ChartJS Initializer
+        function initChart(data, labels) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            if (priceChartInstance) {
+                priceChartInstance.destroy();
+            }
+
+            priceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price Comparison ($)',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(99, 102, 241, 0.75)', // Indigo
+                            'rgba(16, 185, 129, 0.75)'  // Emerald
+                        ],
+                        borderColor: [
+                            'rgba(99, 102, 241, 1)',
+                            'rgba(16, 185, 129, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        barThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.08)'
+                            },
+                            ticks: {
+                                color: '#a0aec0',
+                                callback: function (value) { return '$' + value; }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a0aec0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(predicted, actual) {
+            if (!priceChartInstance) return;
+
+            if (actual === null) {
+                priceChartInstance.data.labels = ['Predicted'];
+                priceChartInstance.data.datasets[0].data = [predicted];
+                priceChartInstance.data.datasets[0].backgroundColor = ['rgba(99, 102, 241, 0.75)'];
+                priceChartInstance.data.datasets[0].borderColor = ['rgba(99, 102, 241, 1)'];
+            } else {
+                priceChartInstance.data.labels = ['Predicted', 'Actual'];
+                priceChartInstance.data.datasets[0].data = [predicted, actual];
+                priceChartInstance.data.datasets[0].backgroundColor = [
+                    'rgba(99, 102, 241, 0.75)',
+                    'rgba(16, 185, 129, 0.75)'
+                ];
+                priceChartInstance.data.datasets[0].borderColor = [
+                    'rgba(99, 102, 241, 1)',
+                    'rgba(16, 185, 129, 1)'
+                ];
+            }
+            priceChartInstance.update();
+        }
+
+        function handleActualPriceChange() {
+            const predictedText = document.getElementById('predicted-price-value').innerText;
+            const predictedVal = parseFloat(predictedText);
+            const actualPriceInput = document.getElementById('actual_price').value;
+            const actualPriceVal = parseFloat(actualPriceInput);
+
+            if (!isNaN(predictedVal) && predictedVal > 0) {
+                if (!isNaN(actualPriceVal) && actualPriceVal >= 0) {
+                    showComparisonPrices(predictedVal, actualPriceVal);
+                } else {
+                    hideComparisonPrices();
+                    updateChart(predictedVal, null);
+                }
+            }
+        }
+
+        // Chatbot Visibility Toggle
+        function toggleChatbot() {
+            const container = document.getElementById('chatbot-container');
+            const launcher = document.getElementById('chatbot-launcher');
+            container.classList.toggle('active');
+            launcher.classList.toggle('active');
+            closeTooltip();
+            if (container.classList.contains('active')) {
+                document.getElementById('chatbot-input').focus();
+            }
+        }
+
+        // Close/Dismiss Chatbot Tooltip
+        function closeTooltip() {
+            const tooltip = document.getElementById('chatbot-tooltip');
+            if (tooltip) {
+                tooltip.style.opacity = '0';
+                tooltip.style.pointerEvents = 'none';
+                setTimeout(() => tooltip.remove(), 300);
+            }
+        }
+
+        // Send a suggestion chip message
+        function sendSuggestedMessage(text) {
+            document.getElementById('chatbot-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        // Voice & Translation Settings
+        let currentLanguage = 'en';
+        let voiceEnabled = true;
+        let recognition = null;
+        let isRecording = false;
+        let currentUtterance = null;
+
+        // Warm up speech synthesis voices
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+
+        // Translation Utility calling local backend proxy
+        async function translateText(text, targetLang, sourceLang = 'auto') {
+            if (targetLang === sourceLang) return text;
+            try {
+                const res = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, target: targetLang, source: sourceLang })
+                });
+                const data = await res.json();
+                return data.translated_text || text;
+            } catch (err) {
+                console.error("Translation helper error:", err);
+                return text;
+            }
+        }
+
+        // Speech locales mapping helper
+        function getLanguageLocale(langCode) {
+            const locales = {
+                'en': 'en-IN',
+                'hi': 'hi-IN',
+                'ta': 'ta-IN',
+                'te': 'te-IN',
+                'mr': 'mr-IN',
+                'bn': 'bn-IN',
+                'gu': 'gu-IN',
+                'kn': 'kn-IN',
+                'ml': 'ml-IN',
+                'pa': 'pa-IN'
+            };
+            return locales[langCode] || 'en-IN';
+        }
+
+        // Speech-to-Text SpeechRecognition initialization
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                console.warn("Speech Recognition not supported in this browser.");
+                const micBtn = document.getElementById('chatbot-mic-btn');
+                if (micBtn) micBtn.style.display = 'none';
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                const micBtn = document.getElementById('chatbot-mic-btn');
+                if (micBtn) {
+                    micBtn.classList.add('recording');
+                    micBtn.innerHTML = '<i class="fa-solid fa-microphone fa-beat text-red"></i>';
+                }
+                const input = document.getElementById('chatbot-input');
+                if (input) input.placeholder = "Listening...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const input = document.getElementById('chatbot-input');
+                if (input) input.value = transcript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                stopSpeechRecognition();
+            };
+
+            recognition.onend = () => {
+                stopSpeechRecognition();
+                const input = document.getElementById('chatbot-input');
+                if (input && input.value.trim()) {
+                    handleChatSubmit();
+                }
+            };
+        }
+
+        // Speech recognition toggle helper
+        function toggleSpeechRecognition() {
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+            if (!recognition) return;
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                window.speechSynthesis.cancel();
+                recognition.lang = getLanguageLocale(currentLanguage);
+                recognition.start();
+            }
+        }
+
+        function stopSpeechRecognition() {
+            isRecording = false;
+            const micBtn = document.getElementById('chatbot-mic-btn');
+            if (micBtn) {
+                micBtn.classList.remove('recording');
+                micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+            }
+            const input = document.getElementById('chatbot-input');
+            if (input) input.placeholder = "Ask NEXORA AI...";
+        }
+
+        // Text-to-Speech SpeechSynthesis
+        function speakText(text, langCode) {
+            window.speechSynthesis.cancel();
+            if (!voiceEnabled || !text) return;
+
+            let cleanText = text
+                .replace(/<\/?[^>]+(>|$)/g, "")
+                .replace(/\*\*/g, "")
+                .replace(/`/g, "")
+                .replace(/[🔮🎲🤖📈🔍]/g, "")
+                .trim();
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = getLanguageLocale(langCode);
+
+            const voices = window.speechSynthesis.getVoices();
+            const targetLocale = getLanguageLocale(langCode);
+            const voice = voices.find(v => v.lang.startsWith(targetLocale) || v.lang === targetLocale);
+            if (voice) {
+                utterance.voice = voice;
+            }
+
+            currentUtterance = utterance;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Audio speak per message bubble click
+        function speakThisMessage(btn) {
+            const bubble = btn.closest('.chat-bubble');
+            const clone = bubble.cloneNode(true);
+            const speakBtn = clone.querySelector('.msg-speak-btn');
+            if (speakBtn) speakBtn.remove();
+
+            const productsList = clone.querySelector('.chat-products-list');
+            if (productsList) productsList.remove();
+            const singleProduct = clone.querySelector('.chat-product-card');
+            if (singleProduct) singleProduct.remove();
+
+            const textToSpeak = clone.textContent.trim();
+            speakText(textToSpeak, currentLanguage);
+        }
+
+        // Language Select dropdown event handler
+        function changeChatLanguage(lang) {
+            currentLanguage = lang;
+            window.speechSynthesis.cancel();
+
+            const langNames = {
+                'en': 'English',
+                'hi': 'Hindi (हिन्दी)',
+                'ta': 'Tamil (தமிழ்)',
+                'te': 'Telugu (తెలుగు)',
+                'mr': 'Marathi (मराठी)',
+                'bn': 'Bengali (বাংলা)',
+                'gu': 'Gujarati (ગુજરાતી)',
+                'kn': 'Kannada (ಕನ್ನಡ)',
+                'ml': 'Malayalam (മലയാളം)',
+                'pa': 'Punjabi (ਪੰਜਾਬੀ)'
+            };
+
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const systemMsg = document.createElement('div');
+            systemMsg.className = 'chat-message assistant system-message';
+            systemMsg.innerHTML = `
+                <div class="chat-avatar" style="background: rgba(99, 102, 241, 0.1); color: var(--primary-color); border: 1px solid rgba(99, 102, 241, 0.2);"><i class="fa-solid fa-circle-info"></i></div>
+                <div class="chat-bubble" style="background: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.05); font-style: italic;">
+                    <p>Language changed to <strong>${langNames[lang]}</strong>. Speak or type in your language!</p>
+                </div>
+            `;
+            messagesContainer.appendChild(systemMsg);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Voice output mute/unmute control
+        function toggleVoiceOutput() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('chatbot-voice-toggle');
+            if (voiceEnabled) {
+                btn.classList.add('active');
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                const lastMsg = document.querySelector('.chat-message.assistant:last-child');
+                if (lastMsg) {
+                    const speakBtn = lastMsg.querySelector('.msg-speak-btn');
+                    if (speakBtn) speakThisMessage(speakBtn);
+                }
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Chatbot typing indicator helpers
+        function showChatbotTypingIndicator() {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const msgDiv = document.createElement('div');
+            const id = 'typing-' + Date.now();
+            msgDiv.id = id;
+            msgDiv.className = 'chat-message assistant typing-indicator';
+
+            msgDiv.innerHTML = `
+                <div class="chat-avatar"><i class="fa-solid fa-brain-circuit"></i></div>
+                <div class="chat-bubble">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return id;
+        }
+
+        function removeChatbotTypingIndicator(id) {
+            const indicator = document.getElementById(id);
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Chat form submission with auto-translation integration
+        async function handleChatSubmit(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            input.value = '';
+
+            appendChatMessage('user', message);
+
+            const typingIndicatorId = showChatbotTypingIndicator();
+
+            try {
+                let queryInEng = message;
+                if (currentLanguage !== 'en') {
+                    queryInEng = await translateText(message, 'en', currentLanguage);
+                }
+
+                const chatRes = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: queryInEng })
+                });
+                const chatData = await chatRes.json();
+
+                removeChatbotTypingIndicator(typingIndicatorId);
+
+                if (chatData.error) {
+                    appendChatMessage('assistant', 'Sorry, I encountered an error: ' + chatData.error);
+                    return;
+                }
+
+                let responseInTargetLang = chatData.response;
+                if (currentLanguage !== 'en') {
+                    responseInTargetLang = await translateText(chatData.response, currentLanguage, 'en');
+                }
+
+                appendChatMessage('assistant', responseInTargetLang, chatData.product, chatData.products);
+
+                if (voiceEnabled) {
+                    speakText(responseInTargetLang, currentLanguage);
+                }
+            } catch (err) {
+                console.error("Chat flow failed", err);
+                removeChatbotTypingIndicator(typingIndicatorId);
+                appendChatMessage('assistant', 'Sorry, I had trouble processing your request.');
+            }
+        }
+
+        // Format and append chat messages
+        function appendChatMessage(sender, text, productData, productsList) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender}`;
+
+            const avatarHtml = sender === 'user'
+                ? '<div class="chat-avatar"><i class="fa-solid fa-user"></i></div>'
+                : '<div class="chat-avatar"><i class="fa-solid fa-brain-circuit"></i></div>';
+
+            let formattedText = formatMessageText(text);
+
+            let speakButtonHtml = '';
+            if (sender === 'assistant') {
+                speakButtonHtml = `<button class="msg-speak-btn" title="Speak message" onclick="speakThisMessage(this)"><i class="fa-solid fa-volume-high"></i></button>`;
+            }
+
+            let productsHtml = '';
+            if (productData) {
+                productsHtml = createChatProductCardHtml(productData);
+            } else if (productsList && productsList.length > 0) {
+                productsHtml = '<div class="chat-products-list">';
+                productsList.forEach(p => {
+                    productsHtml += createChatProductCardHtml(p);
+                });
+                productsHtml += '</div>';
+            }
+
+            msgDiv.innerHTML = `
+                ${avatarHtml}
+                <div class="chat-bubble">
+                    ${formattedText}
+                    ${productsHtml}
+                    ${speakButtonHtml}
+                </div>
+            `;
+
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Create Chat Product Card HTML
+        function createChatProductCardHtml(product) {
+            let itemName = product.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+            if (itemName.length > 50) itemName = itemName.substring(0, 47) + '...';
+
+            const productStr = JSON.stringify(product).replace(/"/g, '&quot;');
+            return `
+                <div class="chat-product-card" onclick="loadProductFromChatCard('${productStr}')">
+                    <div class="chat-product-img">
+                        ${product.image_link ? `<img src="${product.image_link}" alt="${itemName}">` : '<i class="fa-solid fa-box"></i>'}
+                    </div>
+                    <div class="chat-product-info">
+                        <span class="chat-product-name">${itemName}</span>
+                        <span class="chat-product-price">$${product.price}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Select and load product into main application
+        function selectProductFromChat(product) {
+            if (!product) return;
+            const item = {
+                sample_id: product.sample_id,
+                catalog_content: product.catalog_content,
+                image_link: product.image_link,
+                price: product.price
+            };
+            selectProduct(item);
+
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const successMsg = document.createElement('div');
+            successMsg.className = 'chat-message assistant';
+
+            let itemName = product.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+            if (itemName.length > 40) itemName = itemName.substring(0, 37) + '...';
+
+            successMsg.innerHTML = `
+                <div class="chat-avatar" style="background: rgba(16, 185, 129, 0.15); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-check"></i></div>
+                <div class="chat-bubble" style="background: rgba(16, 185, 129, 0.04); border-color: rgba(16, 185, 129, 0.08);">
+                    <p>Loaded <strong>${itemName}</strong> into the custom predictor. Running prediction model...</p>
+                </div>
+            `;
+            messagesContainer.appendChild(successMsg);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Helper to format chatbot message markdown/text formatting
+        function formatMessageText(text) {
+            let escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            escaped = escaped.replace(/`(.*?)`/g, '<code>$1</code>');
+
+            const lines = escaped.split('\n');
+            let html = '';
+            let inList = false;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('-') || trimmed.startsWith('•')) {
+                    if (!inList) {
+                        html += '<ul>';
+                        inList = true;
+                    }
+                    html += `<li>${trimmed.substring(1).trim()}</li>`;
+                } else {
+                    if (inList) {
+                        html += '</ul>';
+                        inList = false;
+                    }
+                    if (trimmed) {
+                        html += `<p>${trimmed}</p>`;
+                    }
+                }
+            });
+
+            if (inList) {
+                html += '</ul>';
+            }
+
+            return html || escaped;
+        }
+
+        // Submit Name & Launch System
+        function submitName() {
+            const nameInput = document.getElementById('welcome-name');
+            const name = nameInput ? nameInput.value.trim() : "";
+
+            const displayName = name ? name.toUpperCase() : "GUEST";
+            const greetingText = `HI ${displayName} WELCOME TO NEXORA`;
+            const spokenText = `Hi ${name || "Guest"}, welcome to neck sora.`;
+
+            // Set text on screen
+            const greetingEl = document.getElementById('personalized-greeting');
+            if (greetingEl) {
+                greetingEl.innerText = greetingText;
+            }
+
+            // Speak greeting
+            try {
+                window.speechSynthesis.cancel();
+
+                const welcomeUtterance = new SpeechSynthesisUtterance(spokenText);
+                welcomeUtterance.lang = 'en-US'; // Target English (US)
+                welcomeUtterance.volume = 1.0; // Max volume for clear audibility
+                welcomeUtterance.rate = 0.9; // Clear, natural pace
+                welcomeUtterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                if (voices && voices.length > 0) {
+                    const engVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Microsoft')));
+                    if (engVoice) {
+                        welcomeUtterance.voice = engVoice;
+                    } else {
+                        const fallbackEng = voices.find(v => v.lang.startsWith('en'));
+                        if (fallbackEng) welcomeUtterance.voice = fallbackEng;
+                    }
+                }
+
+                // 100ms delay to bypass Chrome cancel-then-speak queue clearance bug
+                setTimeout(() => {
+                    window.speechSynthesis.speak(welcomeUtterance);
+                }, 100);
+            } catch (e) {
+                console.warn("Speech synthesis failed: ", e);
+            }
+
+            // Switch views inside the KPI card
+            const kpiBadge = document.getElementById('kpi-badge');
+            const kpiInputs = document.getElementById('kpi-inputs');
+            const kpiGreeting = document.getElementById('kpi-greeting');
+
+            if (kpiBadge) kpiBadge.classList.add('hidden');
+            if (kpiInputs) kpiInputs.classList.add('hidden');
+            if (kpiGreeting) kpiGreeting.classList.remove('hidden');
+
+            // Wait for 3 seconds (to allow reading the message and hearing the greeting) before opening the dashboard
+            setTimeout(() => {
+                enterDashboard();
+            }, 3000);
+        }
+
+        // Step 2: Transition to Main Dashboard
+        function enterDashboard() {
+            const gate = document.getElementById('welcome-gate');
+            if (gate && !gate.classList.contains('fade-out')) {
+                gate.classList.add('fade-out');
+                document.body.classList.remove('welcome-active');
+                document.body.classList.add('dashboard-ready');
+                setTimeout(() => {
+                    gate.remove();
+                }, 1000);
+            }
+        }
+
+        // --- Seasonal Special Effects System ---
+        let activeEffectsLoop = null;
+        let effectsCanvas = null;
+        let ctx = null;
+        let particles = [];
+        let effectType = 'none';
+        let lastSpawnTime = 0;
+
+        function initEffectsCanvas() {
+            if (effectsCanvas) return;
+            effectsCanvas = document.createElement('canvas');
+            effectsCanvas.id = 'season-effects-canvas';
+            effectsCanvas.style.position = 'fixed';
+            effectsCanvas.style.top = '0';
+            effectsCanvas.style.left = '0';
+            effectsCanvas.style.width = '100vw';
+            effectsCanvas.style.height = '100vh';
+            effectsCanvas.style.pointerEvents = 'none';
+            effectsCanvas.style.zIndex = '9999';
+            document.body.appendChild(effectsCanvas);
+
+            ctx = effectsCanvas.getContext('2d');
+            
+            function resizeCanvas() {
+                effectsCanvas.width = window.innerWidth;
+                effectsCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+        }
+
+        class EffectParticle {
+            constructor(x, y, type, color) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.color = color || '#fff';
+                
+                if (type === 'firework-spark') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 6 + 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.02 + 0.015;
+                    this.size = Math.random() * 3 + 1;
+                    this.gravity = 0.12;
+                } else if (type === 'snowflake') {
+                    this.vx = Math.random() * 1 - 0.5;
+                    this.vy = Math.random() * 1.5 + 1;
+                    this.size = Math.random() * 3.5 + 1.5;
+                    this.sway = Math.random() * 0.02;
+                    this.swayCount = Math.random() * 100;
+                    this.alpha = Math.random() * 0.6 + 0.4;
+                } else if (type === 'raindrop') {
+                    this.vx = -1.5;
+                    this.vy = Math.random() * 6 + 10;
+                    this.size = Math.random() * 1.2 + 0.6;
+                    this.alpha = Math.random() * 0.4 + 0.2;
+                    this.length = Math.random() * 12 + 12;
+                }
+            }
+
+            update() {
+                if (this.type === 'firework-spark') {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += this.gravity;
+                    this.alpha -= this.decay;
+                } else if (this.type === 'snowflake') {
+                    this.swayCount += this.sway;
+                    this.x += this.vx + Math.sin(this.swayCount) * 0.4;
+                    this.y += this.vy;
+                } else if (this.type === 'raindrop') {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                if (this.type === 'firework-spark') {
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = this.color;
+                    ctx.fill();
+                } else if (this.type === 'snowflake') {
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowBlur = 4;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.fill();
+                } else if (this.type === 'raindrop') {
+                    ctx.globalAlpha = this.alpha;
+                    ctx.strokeStyle = '#a5d8ff';
+                    ctx.lineWidth = this.size;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x + this.vx, this.y + this.length);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        function createExplosion(x, y) {
+            const colors = ['#ff3f34', '#ffdd59', '#05c46b', '#0fbcf9', '#a55eea', '#ff5e57', '#ffc048', '#20bf6b', '#00d2d3'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const sparkCount = 70 + Math.floor(Math.random() * 40);
+            for (let i = 0; i < sparkCount; i++) {
+                particles.push(new EffectParticle(x, y, 'firework-spark', color));
+            }
+        }
+
+        function updateEffects(timestamp) {
+            if (!ctx) return;
+            if (effectType === 'none') {
+                ctx.clearRect(0, 0, effectsCanvas.width, effectsCanvas.height);
+                particles = [];
+                return;
+            }
+
+            ctx.clearRect(0, 0, Math.ceil(effectsCanvas.width), Math.ceil(effectsCanvas.height));
+
+            // Spawn rate handling
+            if (effectType === 'festive') {
+                if (timestamp - lastSpawnTime > 1000) { // burst firecracker every 1 second
+                    const x = Math.random() * (effectsCanvas.width * 0.8) + (effectsCanvas.width * 0.1);
+                    const y = Math.random() * (effectsCanvas.height * 0.5) + (effectsCanvas.height * 0.15);
+                    createExplosion(x, y);
+                    lastSpawnTime = timestamp;
+                }
+            } else if (effectType === 'winter') {
+                if (Math.random() < 0.25) {
+                    particles.push(new EffectParticle(Math.random() * effectsCanvas.width, -10, 'snowflake'));
+                }
+            } else if (effectType === 'monsoon') {
+                if (Math.random() < 0.55) {
+                    particles.push(new EffectParticle(Math.random() * (effectsCanvas.width + 100), -20, 'raindrop'));
+                }
+            }
+
+            // Update & Render
+            particles = particles.filter(p => {
+                p.update();
+                p.draw();
+                
+                if (p.type === 'firework-spark' && p.alpha <= 0) return false;
+                if (p.y > effectsCanvas.height + 25) return false;
+                if (p.x < -60 || p.x > effectsCanvas.width + 60) return false;
+                return true;
+            });
+
+            activeEffectsLoop = requestAnimationFrame(updateEffects);
+        }
+
+        function triggerSeasonEffects(seasonValue) {
+            initEffectsCanvas();
+            
+            if (activeEffectsLoop) {
+                cancelAnimationFrame(activeEffectsLoop);
+                activeEffectsLoop = null;
+            }
+            
+            ctx.clearRect(0, 0, effectsCanvas.width, effectsCanvas.height);
+            particles = [];
+
+            if (seasonValue === 'festive') {
+                effectType = 'festive';
+                // Trigger 3 initial firecracker bursts on activation
+                createExplosion(window.innerWidth / 2, window.innerHeight * 0.35);
+                setTimeout(() => createExplosion(window.innerWidth * 0.25, window.innerHeight * 0.3), 200);
+                setTimeout(() => createExplosion(window.innerWidth * 0.75, window.innerHeight * 0.25), 450);
+                lastSpawnTime = performance.now();
+                activeEffectsLoop = requestAnimationFrame(updateEffects);
+            } else if (seasonValue === 'winter') {
+                effectType = 'winter';
+                lastSpawnTime = performance.now();
+                activeEffectsLoop = requestAnimationFrame(updateEffects);
+            } else if (seasonValue === 'monsoon') {
+                effectType = 'monsoon';
+                lastSpawnTime = performance.now();
+                activeEffectsLoop = requestAnimationFrame(updateEffects);
+            } else {
+                effectType = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>
