@@ -11,8 +11,9 @@ from features import clean_text, extract_ipq, get_image_features, extract_standa
 app = Flask(__name__)
 
 # Paths
-MODEL_ASSETS_PATH = "d:/e-commerce price/model_assets.pkl"
-DATABASE_PATH = "d:/e-commerce price/Final_project.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_ASSETS_PATH = os.path.join(BASE_DIR, "model_assets.pkl")
+DATABASE_PATH = os.path.join(BASE_DIR, "Final_project.csv")
 
 # Global variables to hold models and data
 models = None

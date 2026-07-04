@@ -17,13 +17,14 @@ from features import clean_text, extract_ipq, get_image_features, extract_standa
 print("--- Smart Product Pricing Prediction Training Pipeline ---")
 
 # Paths
-csv_path = "d:/e-commerce price/Final_project.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(BASE_DIR, "Final_project.csv")
 # Robust path checking for cached features
 cached_features_path = "C:/Users/ankit/.gemini/antigravity/brain/3d222089-1023-41bc-9aa5-8d4bce20d0d5/scratch/multimodal_features.pkl"
 if not os.path.exists(cached_features_path):
     cached_features_path = "C:/Users/ankit/.gemini/antigravity/brain/ff662f59-8bcf-4611-b1cb-505470ea2d95/scratch/multimodal_features.pkl"
 
-model_assets_path = "d:/e-commerce price/model_assets.pkl"
+model_assets_path = os.path.join(BASE_DIR, "model_assets.pkl")
 
 print("Loading dataset...")
 df = pd.read_csv(csv_path)

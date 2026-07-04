@@ -1,0 +1,11 @@
+Flask==3.0.2
+pandas==2.2.0
+numpy==1.26.4
+scipy==1.12.0
+scikit-learn==1.4.0
+xgboost==2.0.3
+torch==2.2.0
+torchvision==0.17.0
+Pillow==10.2.0
+requests==2.31.0
+gunicorn==21.2.0
