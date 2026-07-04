@@ -253,7 +253,21 @@
             <section class="prediction-panel glass-card">
                 <div class="hud-header">
                     <h2><i class="fa-solid fa-circle-nodes animate-pulse"></i> PREDICTION ENGINE HUD</h2>
-                    <span id="model-badge" class="model-badge">Idle</span>
+                    <div style="display: flex; align-items: center; gap: 0.8rem;">
+                        <div class="currency-selector-wrapper" title="Select Currency" style="position: relative; display: flex; align-items: center; gap: 0.4rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px; color: #e2e8f0; font-size: 0.8rem;">
+                            <i class="fa-solid fa-coins" style="color: var(--primary-color);"></i>
+                            <select id="currency-select" onchange="changeCurrency(this.value)" style="background: transparent; border: none; color: inherit; font-family: inherit; font-size: inherit; cursor: pointer; outline: none;">
+                                <option value="USD" selected>USD ($)</option>
+                                <option value="INR">INR (₹)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="JPY">JPY (¥)</option>
+                                <option value="CAD">CAD (C$)</option>
+                                <option value="AUD">AUD (A$)</option>
+                            </select>
+                        </div>
+                        <span id="model-badge" class="model-badge">Idle</span>
+                    </div>
                 </div>
 
                 <div class="prediction-display-wrapper">
@@ -400,6 +414,52 @@
     <script>
         let priceChartInstance = null;
         let selectedProduct = null;
+        let currentCurrency = 'USD';
+        let originalPredictedPrice = 0.0;
+        let originalActualPrice = null;
+
+        const exchangeRates = {
+            USD: 1.0,
+            INR: 83.5,
+            EUR: 0.92,
+            GBP: 0.78,
+            JPY: 160.0,
+            CAD: 1.36,
+            AUD: 1.50
+        };
+
+        const currencySymbols = {
+            USD: '$',
+            INR: '₹',
+            EUR: '€',
+            GBP: '£',
+            JPY: '¥',
+            CAD: 'C$',
+            AUD: 'A$'
+        };
+
+        function changeCurrency(currency) {
+            currentCurrency = currency;
+            updatePriceDisplay();
+        }
+
+        function updatePriceDisplay() {
+            const rate = exchangeRates[currentCurrency] || 1.0;
+            const symbol = currencySymbols[currentCurrency] || '$';
+
+            const convertedPredicted = originalPredictedPrice * rate;
+
+            document.getElementById('predicted-price-value').innerText = convertedPredicted.toFixed(2);
+            document.querySelectorAll('.price-currency').forEach(el => el.innerText = symbol);
+
+            if (originalActualPrice !== null) {
+                const convertedActual = originalActualPrice * rate;
+                showComparisonPrices(convertedPredicted, convertedActual);
+            } else {
+                hideComparisonPrices();
+                updateChart(convertedPredicted, null);
+            }
+        }
 
         // Switch Tabs
         function switchTab(tab) {
@@ -604,6 +664,8 @@
                 <p class="placeholder-text">No product image loaded</p>
             `;
             selectedProduct = null;
+            originalPredictedPrice = 0.0;
+            originalActualPrice = null;
             hideComparisonPrices();
             document.getElementById('seasonal-hud-info').classList.add('hidden');
             updateStats('-', '-', '-');
@@ -644,9 +706,8 @@
                         return;
                     }
 
-                    // Update Price display
-                    const predictedVal = data.predicted_price;
-                    document.getElementById('predicted-price-value').innerText = parseFloat(predictedVal).toFixed(2);
+                    // Save raw predicted price (in USD)
+                    originalPredictedPrice = data.predicted_price;
 
                     // Update model badge
                     badge.innerText = data.model_used;
@@ -679,16 +740,18 @@
                         }
                     }
 
-                    // If actual price is provided, compare it!
+                    // Save raw actual price (in USD)
                     const actualPriceInput = document.getElementById('actual_price').value;
                     const actualPriceVal = parseFloat(actualPriceInput);
 
                     if (!isNaN(actualPriceVal) && actualPriceVal >= 0) {
-                        showComparisonPrices(predictedVal, actualPriceVal);
+                        originalActualPrice = actualPriceVal;
                     } else {
-                        hideComparisonPrices();
-                        updateChart(predictedVal, null);
+                        originalActualPrice = null;
                     }
+
+                    // Update UI and chart with converted prices
+                    updatePriceDisplay();
                 })
                 .catch(err => {
                     console.error("Prediction failed", err);
@@ -704,8 +767,9 @@
         }
 
         function showComparisonPrices(predicted, actual) {
+            const symbol = currencySymbols[currentCurrency] || '$';
             document.getElementById('actual-price-card').classList.remove('hidden');
-            document.getElementById('actual-price-value').innerText = '$' + parseFloat(actual).toFixed(2);
+            document.getElementById('actual-price-value').innerText = symbol + parseFloat(actual).toFixed(2);
 
             const errCard = document.getElementById('error-card');
             errCard.classList.remove('hidden');
@@ -736,12 +800,14 @@
                 priceChartInstance.destroy();
             }
 
+            const symbol = currencySymbols[currentCurrency] || '$';
+
             priceChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Price Comparison ($)',
+                        label: `Price Comparison (${symbol})`,
                         data: data,
                         backgroundColor: [
                             'rgba(99, 102, 241, 0.75)', // Indigo
@@ -770,7 +836,7 @@
                             },
                             ticks: {
                                 color: '#a0aec0',
-                                callback: function (value) { return '$' + value; }
+                                callback: function (value) { return symbol + value; }
                             }
                         },
                         x: {
@@ -784,6 +850,10 @@
 
         function updateChart(predicted, actual) {
             if (!priceChartInstance) return;
+
+            const symbol = currencySymbols[currentCurrency] || '$';
+            priceChartInstance.options.scales.y.ticks.callback = function (value) { return symbol + value; };
+            priceChartInstance.data.datasets[0].label = `Price Comparison (${symbol})`;
 
             if (actual === null) {
                 priceChartInstance.data.labels = ['Predicted'];
@@ -806,19 +876,15 @@
         }
 
         function handleActualPriceChange() {
-            const predictedText = document.getElementById('predicted-price-value').innerText;
-            const predictedVal = parseFloat(predictedText);
             const actualPriceInput = document.getElementById('actual_price').value;
             const actualPriceVal = parseFloat(actualPriceInput);
 
-            if (!isNaN(predictedVal) && predictedVal > 0) {
-                if (!isNaN(actualPriceVal) && actualPriceVal >= 0) {
-                    showComparisonPrices(predictedVal, actualPriceVal);
-                } else {
-                    hideComparisonPrices();
-                    updateChart(predictedVal, null);
-                }
+            if (!isNaN(actualPriceVal) && actualPriceVal >= 0) {
+                originalActualPrice = actualPriceVal;
+            } else {
+                originalActualPrice = null;
             }
+            updatePriceDisplay();
         }
 
         // Chatbot Visibility Toggle
@@ -940,7 +1006,8 @@
             };
         }
 
-        // Speech recognition toggle helper
+        let currentAudio = null;
+
         function toggleSpeechRecognition() {
             if (!recognition) {
                 initSpeechRecognition();
@@ -951,6 +1018,10 @@
                 recognition.stop();
             } else {
                 window.speechSynthesis.cancel();
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio = null;
+                }
                 recognition.lang = getLanguageLocale(currentLanguage);
                 recognition.start();
             }
@@ -967,9 +1038,27 @@
             if (input) input.placeholder = "Ask NEXORA AI...";
         }
 
+        // Safe URI encoder helper to prevent URIError: URI malformed on unmatched surrogate pairs
+        function safeEncodeURIComponent(str) {
+            try {
+                return encodeURIComponent(str);
+            } catch (e) {
+                const clean = str.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g, '');
+                try {
+                    return encodeURIComponent(clean);
+                } catch (e2) {
+                    return "";
+                }
+            }
+        }
+
         // Text-to-Speech SpeechSynthesis
         function speakText(text, langCode) {
             window.speechSynthesis.cancel();
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
             if (!voiceEnabled || !text) return;
 
             let cleanText = text
@@ -979,33 +1068,94 @@
                 .replace(/[🔮🎲🤖📈🔍]/g, "")
                 .trim();
 
-            const utterance = new SpeechSynthesisUtterance(cleanText);
-            utterance.lang = getLanguageLocale(langCode);
-
-            const voices = window.speechSynthesis.getVoices();
-            const targetLocale = getLanguageLocale(langCode);
-            const voice = voices.find(v => v.lang.startsWith(targetLocale) || v.lang === targetLocale);
-            if (voice) {
-                utterance.voice = voice;
+            // Split text into chunks of strictly max 150 characters to satisfy Google TTS limit.
+            const sentences = [];
+            const rawSentences = cleanText.split(/[.।?!\n]/);
+            
+            for (const rawSec of rawSentences) {
+                let segment = rawSec.trim();
+                if (!segment) continue;
+                
+                if (segment.length <= 150) {
+                    sentences.push(segment);
+                } else {
+                    const words = segment.split(/\s+/);
+                    let currentWordChunk = "";
+                    for (const word of words) {
+                        if ((currentWordChunk + " " + word).length <= 150) {
+                            currentWordChunk += (currentWordChunk ? " " : "") + word;
+                        } else {
+                            if (currentWordChunk) sentences.push(currentWordChunk);
+                            currentWordChunk = word;
+                        }
+                    }
+                    if (currentWordChunk) sentences.push(currentWordChunk);
+                }
             }
 
-            currentUtterance = utterance;
-            window.speechSynthesis.speak(utterance);
+            if (sentences.length === 0) return;
+
+            let index = 0;
+            function playNextChunk() {
+                if (index >= sentences.length) {
+                    currentAudio = null;
+                    return;
+                }
+                const chunk = sentences[index++];
+                const url = `/api/tts?text=${safeEncodeURIComponent(chunk)}&lang=${langCode}`;
+                
+                const audio = new Audio(url);
+                currentAudio = audio;
+                audio.play().catch(err => {
+                    console.error("Audio playback failed", err);
+                    playNextChunk();
+                });
+                audio.onended = playNextChunk;
+            }
+
+            playNextChunk();
         }
 
         // Audio speak per message bubble click
-        function speakThisMessage(btn) {
+        async function speakThisMessage(btn) {
             const bubble = btn.closest('.chat-bubble');
             const clone = bubble.cloneNode(true);
             const speakBtn = clone.querySelector('.msg-speak-btn');
             if (speakBtn) speakBtn.remove();
+
+            // Find all product cards before removing them from the clone
+            const productCards = bubble.querySelectorAll('.chat-product-card');
 
             const productsList = clone.querySelector('.chat-products-list');
             if (productsList) productsList.remove();
             const singleProduct = clone.querySelector('.chat-product-card');
             if (singleProduct) singleProduct.remove();
 
-            const textToSpeak = clone.textContent.trim();
+            let textToSpeak = clone.textContent.trim();
+
+            if (productCards.length > 0) {
+                let descriptions = [];
+                for (let i = 0; i < productCards.length; i++) {
+                    const card = productCards[i];
+                    const name = card.querySelector('.chat-product-name').textContent.trim();
+                    const price = card.querySelector('.chat-product-price').textContent.trim().replace('$', '');
+                    
+                    let prodDesc = '';
+                    if (productCards.length === 1) {
+                        prodDesc = `Product: ${name}. Price: ${price} dollars.`;
+                    } else {
+                        prodDesc = `Product ${i + 1}: ${name}. Price: ${price} dollars.`;
+                    }
+                    
+                    // Translate this description (including the words "Product", "Price", "dollars") to current language
+                    if (currentLanguage !== 'en') {
+                        prodDesc = await translateText(prodDesc, currentLanguage, 'en');
+                    }
+                    descriptions.push(prodDesc);
+                }
+                textToSpeak += ' ' + descriptions.join(' ');
+            }
+
             speakText(textToSpeak, currentLanguage);
         }
 
@@ -1013,6 +1163,10 @@
         function changeChatLanguage(lang) {
             currentLanguage = lang;
             window.speechSynthesis.cancel();
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
 
             const langNames = {
                 'en': 'English',
@@ -1024,7 +1178,7 @@
                 'gu': 'Gujarati (ગુજરાતી)',
                 'kn': 'Kannada (ಕನ್ನಡ)',
                 'ml': 'Malayalam (മലയാളം)',
-                'pa': 'Punjabi (ਪੰਜਾਬੀ)'
+                'pa': 'Punjabi (批జాబి)'
             };
 
             const messagesContainer = document.getElementById('chatbot-messages');
@@ -1038,6 +1192,15 @@
             `;
             messagesContainer.appendChild(systemMsg);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            let greeting = `Language changed to ${langNames[lang]}. Speak or type in your language!`;
+            if (lang !== 'en') {
+                translateText(greeting, lang, 'en').then(trans => {
+                    if (voiceEnabled) speakText(trans, lang);
+                });
+            } else {
+                if (voiceEnabled) speakText(greeting, lang);
+            }
         }
 
         // Voice output mute/unmute control
@@ -1056,6 +1219,10 @@
                 btn.classList.remove('active');
                 btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                 window.speechSynthesis.cancel();
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio = null;
+                }
             }
         }
 
@@ -1099,7 +1266,7 @@
 
             input.value = '';
 
-            appendChatMessage('user', message);
+            await appendChatMessage('user', message);
 
             const typingIndicatorId = showChatbotTypingIndicator();
 
@@ -1121,7 +1288,7 @@
                 removeChatbotTypingIndicator(typingIndicatorId);
 
                 if (chatData.error) {
-                    appendChatMessage('assistant', 'Sorry, I encountered an error: ' + chatData.error);
+                    await appendChatMessage('assistant', 'Sorry, I encountered an error: ' + chatData.error);
                     return;
                 }
 
@@ -1130,20 +1297,51 @@
                     responseInTargetLang = await translateText(chatData.response, currentLanguage, 'en');
                 }
 
-                appendChatMessage('assistant', responseInTargetLang, chatData.product, chatData.products);
+                await appendChatMessage('assistant', responseInTargetLang, chatData.product, chatData.products);
+
+                let textToSpeak = responseInTargetLang;
+                if (chatData.product) {
+                    let p = { ...chatData.product };
+                    let itemName = p.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+                    if (currentLanguage !== 'en') {
+                        itemName = await translateText(itemName, currentLanguage, 'en');
+                    }
+                    let prodDesc = '';
+                    if (currentLanguage !== 'en') {
+                        prodDesc = await translateText(`Product: ${itemName}. Price: ${p.price} dollars.`, currentLanguage, 'en');
+                    } else {
+                        prodDesc = `Product: ${itemName}. Price: ${p.price} dollars.`;
+                    }
+                    textToSpeak += ' ' + prodDesc;
+                } else if (chatData.products && chatData.products.length > 0) {
+                    let descriptions = [];
+                    for (let i = 0; i < chatData.products.length; i++) {
+                        const p = chatData.products[i];
+                        let itemName = p.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+                        if (currentLanguage !== 'en') {
+                            itemName = await translateText(itemName, currentLanguage, 'en');
+                        }
+                        let prodDesc = `Product ${i + 1}: ${itemName}. Price: ${p.price} dollars.`;
+                        if (currentLanguage !== 'en') {
+                            prodDesc = await translateText(prodDesc, currentLanguage, 'en');
+                        }
+                        descriptions.push(prodDesc);
+                    }
+                    textToSpeak += ' ' + descriptions.join(' ');
+                }
 
                 if (voiceEnabled) {
-                    speakText(responseInTargetLang, currentLanguage);
+                    speakText(textToSpeak, currentLanguage);
                 }
             } catch (err) {
                 console.error("Chat flow failed", err);
                 removeChatbotTypingIndicator(typingIndicatorId);
-                appendChatMessage('assistant', 'Sorry, I had trouble processing your request.');
+                await appendChatMessage('assistant', 'Sorry, I had trouble processing your request.');
             }
         }
 
         // Format and append chat messages
-        function appendChatMessage(sender, text, productData, productsList) {
+        async function appendChatMessage(sender, text, productData, productsList) {
             const messagesContainer = document.getElementById('chatbot-messages');
             const msgDiv = document.createElement('div');
             msgDiv.className = `chat-message ${sender}`;
@@ -1161,12 +1359,22 @@
 
             let productsHtml = '';
             if (productData) {
-                productsHtml = createChatProductCardHtml(productData);
+                let p = { ...productData };
+                if (currentLanguage !== 'en') {
+                    let itemName = p.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+                    p.translatedName = await translateText(itemName, currentLanguage, 'en');
+                }
+                productsHtml = createChatProductCardHtml(p);
             } else if (productsList && productsList.length > 0) {
                 productsHtml = '<div class="chat-products-list">';
-                productsList.forEach(p => {
+                for (const item of productsList) {
+                    let p = { ...item };
+                    if (currentLanguage !== 'en') {
+                        let itemName = p.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
+                        p.translatedName = await translateText(itemName, currentLanguage, 'en');
+                    }
                     productsHtml += createChatProductCardHtml(p);
-                });
+                }
                 productsHtml += '</div>';
             }
 
@@ -1188,9 +1396,11 @@
             let itemName = product.catalog_content.split('\n')[0].replace('Item Name:', '').trim();
             if (itemName.length > 50) itemName = itemName.substring(0, 47) + '...';
 
-            const productStr = JSON.stringify(product).replace(/"/g, '&quot;');
+            window.chatProducts = window.chatProducts || {};
+            window.chatProducts[product.sample_id] = product;
+
             return `
-                <div class="chat-product-card" onclick="loadProductFromChatCard('${productStr}')">
+                <div class="chat-product-card" onclick="loadProductFromChatCard(${product.sample_id})">
                     <div class="chat-product-img">
                         ${product.image_link ? `<img src="${product.image_link}" alt="${itemName}">` : '<i class="fa-solid fa-box"></i>'}
                     </div>
@@ -1200,6 +1410,16 @@
                     </div>
                 </div>
             `;
+        }
+
+        // Load product from chat card sample ID
+        function loadProductFromChatCard(sampleId) {
+            const product = window.chatProducts && window.chatProducts[sampleId];
+            if (product) {
+                selectProductFromChat(product);
+            } else {
+                console.error("Product not found in registry for sample_id:", sampleId);
+            }
         }
 
         // Select and load product into main application

@@ -178,6 +178,111 @@ def chat():
         
     msg_lower = message.lower()
     
+    # Prediction Engine HUD Intent
+    if any(k in msg_lower for k in ['prediction engine hub', 'prediction engine', 'hud', 'prediction hub', 'how prediction works', 'how does prediction work']):
+        return jsonify({
+            'response': (
+                "🎯 **Prediction Engine HUD (Heads-Up Display)**\n\n"
+                "The Prediction Engine HUD is the control center that displays the real-time analytics of our pricing model:\n\n"
+                "**How it works step-by-step:**\n"
+                "1. **Input Reception**: Receives details (description, quantity, image) from the Catalog Search or Custom Predictor.\n"
+                "2. **Feature Extraction**: Standardizes text length, extracts items per quantity (IPQ), and processes the image.\n"
+                "3. **Machine Learning Inference**: Feeds the features into our trained XGBoost or Multimodal ResNet models.\n"
+                "4. **Adjustment & Conversion**: Applies demand adjustments (e.g., festival season modifiers) and converts the price into your chosen currency (USD, INR, EUR, etc.).\n"
+                "5. **Dynamic Updates**: Renders the final price in the center ring, computes comparison deviation (if actual price is provided), and updates the comparison bar chart."
+            )
+        })
+
+    # Catalog Search Intent
+    if any(k in msg_lower for k in ['catalog search', 'search catalog', 'how to search', 'catalog']):
+        return jsonify({
+            'response': (
+                "🔍 **Catalog Search**\n\n"
+                "Catalog Search lets you search and explore our dataset of 75,000 product records:\n\n"
+                "**Key Features & How it works:**\n"
+                "- **Keyword Filter**: Type any brand name (like Dabur, Lay's) or product category in the search bar.\n"
+                "- **Category Class Chips**: Quickly filter using predefined category chips (Snacks, Cooking, Skin Care) or search famous brands.\n"
+                "- **One-Click Loading**: Click on any product card in the search results to automatically load its description, actual price, and image into the Custom Predictor for model execution."
+            )
+        })
+
+    # Custom Predictor Intent
+    if any(k in msg_lower for k in ['custom predictor', 'predictor', 'manual entry']):
+        return jsonify({
+            'response': (
+                "🧪 **Custom Predictor**\n\n"
+                "The Custom Predictor is an interactive testing playground where you can modify product parameters and get instant price estimations:\n\n"
+                "**How to use it:**\n"
+                "- **Title & Description**: Enter the item's name and details. A longer description improves accuracy.\n"
+                "- **Quantity/Pack Size (IPQ)**: Enter the number of units or click **Extract** to let the AI automatically extract it from the description.\n"
+                "- **Product Image**: Choose an image file from your device or paste a URL link to trigger multimodal ResNet prediction.\n"
+                "- **Season Context**: Select normal, summer, festival (Diwali/Holi/etc.) to apply seasonal demand multipliers.\n"
+                "- **Actual Price**: (Optional) Enter the catalog price to see actual vs. predicted deviation analysis in the HUD."
+            )
+        })
+
+    # Text Length Intent
+    if any(k in msg_lower for k in ['text length', 'what is text length', 'character length', 'chars']):
+        return jsonify({
+            'response': (
+                "📝 **What is Text Length?**\n\n"
+                "- **Definition**: Text Length is the total number of characters in the product description input (including spaces and punctuation).\n"
+                "- **Role in Model**: It serves as a vital numerical feature in our XGBoost prediction model. Detailed listings containing technical terms, brand specifications, or lengthy descriptors usually correlate with higher-value premium items, which helps the model make more accurate price estimations."
+            )
+        })
+
+    # IPQ / Item Package Quantity Intent
+    if any(k in msg_lower for k in ['ipq', 'item package quantity', 'package quantity', 'pack size', 'quantity', 'units per pack']):
+        return jsonify({
+            'response': (
+                "📦 **Item Package Quantity (IPQ) Explanation:**\n\n"
+                "- **Definition**: IPQ represents the number of individual items or units bundled together in a single listing (e.g., 'Pack of 6', '12 Count').\n"
+                "- **How we extract it**: Our NLP regex engine parses the description for patterns like `pack of X`, `X count`, `X ct`, `X/case`, etc.\n"
+                "- **Model Impact (Explainable AI)**: IPQ is our most critical feature (~38% importance). Bulk packs or cases scale the price exponentially, which is why the model leverages IPQ to adjust the baseline unit prediction."
+            )
+        })
+
+    # Standardized Value Intent
+    if any(k in msg_lower for k in ['standardized value', 'standardized size', 'weight', 'volume', 'unit', 'ounces', 'grams', 'ml', 'lbs']):
+        return jsonify({
+            'response': (
+                "⚖️ **Standardized Value / Size Explanation:**\n\n"
+                "- **Definition**: Standardized Value is the normalized product weight/volume or count value.\n"
+                "- **How it works**: The system automatically extracts values and units from the product specifications (e.g. grams, pounds, milliliters, counts) and converts them to a single standard unit (Ounces for weight/volume, raw counts for units):\n"
+                "  - Grams/G/GM -> Ounces (divided by 28.35)\n"
+                "  - Pounds/Lbs -> Ounces (multiplied by 16.0)\n"
+                "  - Millilitres/ML -> Fluid Ounces (divided by 29.57)\n"
+                "  - Litre/L -> Fluid Ounces (multiplied by 33.81)\n"
+                "- **Model Impact (Explainable AI)**: Standardized sizing is our second most critical feature (~25% importance), ensuring that larger/heavier packages are predicted with a higher baseline price than smaller packages."
+            )
+        })
+
+    # Model weights / Feature Importance / Explainable AI Intent
+    if any(k in msg_lower for k in ['explainable ai', 'xai', 'feature importance', 'weights', 'importance', 'how does it calculate', 'how it calculates', 'why this price', 'how you predict', 'prediction work', 'explain price']):
+        return jsonify({
+            'response': (
+                "🤖 **Explainable AI (XAI) Model Weights & Feature Importance:**\n\n"
+                "Our e-commerce pricing engine uses an ensemble XGBoost model (with optional ResNet image features). Here is the exact feature importance weight distribution:\n\n"
+                "1. **IPQ (Item Package Quantity)** [Weight: **~38%**]: Dictates bulk multipliers. Larger pack counts scale the price upwards.\n"
+                "2. **Standardized Value (Size/Weight)** [Weight: **~25%**]: Converts size (oz, grams, ml, lbs) to a single standard unit scale for base size pricing.\n"
+                "3. **Text Description (TF-IDF)** [Weight: **~22%**]: Captures brand keywords (e.g., premium brands like 'Dabur' or 'Good Day' versus generic ones) and catalog classifications.\n"
+                "4. **Visual Embedding (Image)** [Weight: **~15%**]: Extracted using convolutional neural networks (MobileNetV2/ResNet) to evaluate packaging quality and volume cues."
+            )
+        })
+
+    # Seasonal Multipliers Intent
+    if any(k in msg_lower for k in ['seasonal', 'season', 'multiplier', 'festival', 'festive', 'demand', 'demand shift']):
+        return jsonify({
+            'response': (
+                "🍂 **Seasonal Demand Adjustments & Multipliers:**\n\n"
+                "Our system dynamically modifies predictions using seasonal demand coefficients:\n\n"
+                "- **Festive Season**: Spices, Ghee, Basmati Rice, and Sweets get a **+15% increase** (1.15x multiplier); general groceries get a **+5% increase** (1.05x multiplier).\n"
+                "- **Summer Season**: Beverages, cold drinks, dressings, and snacks get a **+12% increase** (1.12x multiplier); hot soups/spices get a **-5% discount** (0.95x multiplier).\n"
+                "- **Winter Season**: Soups, hot tea, coffee, cardamom, and warming spices get a **+15% increase** (1.15x multiplier); summer beverages get a **-5% discount** (0.95x multiplier).\n"
+                "- **Monsoon Season**: Warm tea, soups, and frying masalas get a **+10% increase** (1.10x multiplier)."
+            )
+        })
+
     # Help / Info Intent
     if any(k in msg_lower for k in ['help', 'how to', 'how does', 'what can you do', 'menu']):
         return jsonify({
@@ -186,19 +291,7 @@ def chat():
                 "1. **Search the Catalog**: Type `search ghee` or `find MDH` to search our database of 75,000 products.\n"
                 "2. **Predict Price**: Type `predict Everest Masala` or enter a product title, and I will estimate its price.\n"
                 "3. **Random Suggestion**: Type `suggest a product` or `random` to get a sample from the catalog.\n"
-                "4. **Model Info**: Ask me how predictions are made, and I'll explain the XGBoost and Multimodal features."
-            )
-        })
-        
-    # Model Explanation Intent
-    if any(k in msg_lower for k in ['model', 'xgboost', 'prediction work', 'explain price', 'how do you predict']):
-        return jsonify({
-            'response': (
-                "📈 **How NEXORA Predicts Prices:**\n\n"
-                "- **Text Feature Extraction**: We analyze keywords, brand, and size info using TF-IDF vectorization.\n"
-                "- **IPQ (Items Per Quantity)**: Our engine automatically extracts pack sizes (e.g. 'Pack of 6') from descriptions.\n"
-                "- **Multimodal Integration**: When an image is provided, ResNet features are merged with text representations.\n"
-                "- **Seasonal Adjustments**: Prices are adjusted dynamically during festive or summer seasons using demand modifiers."
+                "4. **Explainable AI (XAI)**: Ask me anything regarding this e-commerce price prediction! E.g., `what is IPQ`, `explain feature weights`, `how does seasonal multiplier work`, `what is standardized value`, or `what is text length`."
             )
         })
 
@@ -351,23 +444,72 @@ def translate_text():
     target_lang = data.get('target', 'en')
     source_lang = data.get('source', 'auto')
     
-    if not text:
-        return jsonify({'translated_text': ''})
+    if not text or target_lang == source_lang:
+        return jsonify({'translated_text': text})
         
     try:
-        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source_lang}&tl={target_lang}&dt=t&q={urllib.parse.quote(text)}"
-        req = urllib.request.Request(
-            url, 
-            headers={'User-Agent': 'Mozilla/5.0'}
-        )
-        with urllib.request.urlopen(req, timeout=5) as response:
-            res_json = json.loads(response.read().decode('utf-8'))
-            translated_parts = [part[0] for part in res_json[0] if part[0]]
-            translated_text = "".join(translated_parts)
-            return jsonify({'translated_text': translated_text})
+        # Split text by lines to preserve markdown formatting and split long lines
+        lines = text.split('\n')
+        translated_lines = []
+        for line in lines:
+            if not line.strip():
+                translated_lines.append('')
+                continue
+            
+            # If line is longer than 200 chars, break it down by words to stay safe under URL limits
+            sub_lines = []
+            current_sub = ""
+            for word in line.split(' '):
+                if len(current_sub) + len(word) + 1 < 200:
+                    current_sub += (" " if current_sub else "") + word
+                else:
+                    sub_lines.append(current_sub)
+                    current_sub = word
+            if current_sub:
+                sub_lines.append(current_sub)
+                
+            translated_subs = []
+            for sub in sub_lines:
+                if not sub.strip():
+                    continue
+                url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source_lang}&tl={target_lang}&dt=t&q={urllib.parse.quote(sub)}"
+                req = urllib.request.Request(
+                    url, 
+                    headers={'User-Agent': 'Mozilla/5.0'}
+                )
+                with urllib.request.urlopen(req, timeout=5) as response:
+                    res_json = json.loads(response.read().decode('utf-8'))
+                    translated_parts = [part[0] for part in res_json[0] if part[0]]
+                    translated_subs.append("".join(translated_parts))
+            translated_lines.append(" ".join(translated_subs))
+            
+        translated_text = "\n".join(translated_lines)
+        return jsonify({'translated_text': translated_text})
     except Exception as e:
         print(f"Translation error: {e}")
         return jsonify({'translated_text': text, 'error': str(e)})
+
+from flask import Response
+
+@app.route('/api/tts', methods=['GET'])
+def text_to_speech():
+    text = request.args.get('text', '')
+    lang = request.args.get('lang', 'en')
+    if not text:
+        return "Missing text parameter", 400
+        
+    try:
+        url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl={lang}&client=tw-ob&q={urllib.parse.quote(text)}"
+        req = urllib.request.Request(
+            url,
+            headers={'User-Agent': 'Mozilla/5.0'}
+        )
+        with urllib.request.urlopen(req, timeout=10) as response:
+            audio_data = response.read()
+        return Response(audio_data, mimetype="audio/mpeg")
+    except Exception as e:
+        print(f"TTS backend error: {e}")
+        return str(e), 500
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
